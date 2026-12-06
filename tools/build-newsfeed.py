@@ -84,6 +84,12 @@ html, body {{ background: var(--card); }}
 /* no close button: keep the title centred, the back arrow (articles) on the left */
 .news-head #newsBack {{ grid-column: 1; grid-row: 1; }}
 .news-head .news-title {{ grid-column: 2; grid-row: 1; }}
+/* laptop / tablet: the phone layout in a centred column */
+@media (min-width: 600px) {{
+  html, body {{ background: #0c1e2c; }}
+  #news, #story {{ left: calc(50% - 215px); right: auto; width: 430px; }}
+  #news {{ box-shadow: 0 0 60px rgba(0, 0, 0, 0.45); }}
+}}
 </style>
 </head>
 <body>

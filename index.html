@@ -1499,7 +1499,11 @@ const NEWS = {
     const x = pDown.x;
     pDown = null;
     if (dy > 80) { closeStory(); return; }
-    if (held < 250) { if (x < window.innerWidth / 3) prevSlide(); else nextSlide(); return; }
+    if (held < 250) {
+      const r = $('storyStage').getBoundingClientRect();   // a story keskenyebb is lehet az ablaknál
+      if (x - r.left < r.width / 3) prevSlide(); else nextSlide();
+      return;
+    }
     resumeStory();
   });
   $('storyStage').addEventListener('pointercancel', () => { pDown = null; resumeStory(); });
