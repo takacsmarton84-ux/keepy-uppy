@@ -3,7 +3,7 @@
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
 
 // Bump this when you change any file, so phones pick up the new version.
-const VERSION = 'keepy-uppy-v18';
+const VERSION = 'keepy-uppy-v19';
 const SHELL = [
   './',
   './index.html',
@@ -43,6 +43,17 @@ function networkFirst(req, cacheKey) {
     .then((res) => res || network);
 }
 
+// Like networkFirst, but the offline fallback is only this page's own copy.
+function networkFirstPage(req, cacheKey) {
+  return fetch(req, { cache: 'no-cache' }).then((res) => {
+    if (res.ok) {
+      const copy = res.clone();
+      caches.open(VERSION).then((c) => c.put(cacheKey, copy));
+    }
+    return res;
+  }).catch(() => caches.match(cacheKey).then((hit) => hit || Response.error()));
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
@@ -68,9 +79,14 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== location.origin) return;
 
-  // The page itself: network first so updates show up right away.
+  // Pages: network first so updates show up right away. The game is stored as
+  // ./index.html; other pages (newsfeed/) under their own address, so an offline
+  // copy of one page is never served for the other.
   if (req.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
-    event.respondWith(networkFirst(req, './index.html'));
+    const appRoot = new URL('./', location.href).pathname;
+    const isGame = url.pathname === appRoot || url.pathname === appRoot + 'index.html';
+    url.search = '';
+    event.respondWith(isGame ? networkFirst(req, './index.html') : networkFirstPage(req, url.href));
     return;
   }
 
